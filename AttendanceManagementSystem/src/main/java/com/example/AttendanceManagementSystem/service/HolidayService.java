@@ -21,6 +21,7 @@ public class HolidayService {
         return holidayRepository.findByDate(date);
     }
 
+    
     public Holiday saveHoliday(Holiday holiday) {
 
     	if (holidayRepository.existsByDate(holiday.getDate())) {
@@ -29,33 +30,38 @@ public class HolidayService {
 
         return holidayRepository.save(holiday);
     }
+    
+    
     public List<Holiday> getAllHolidays() {
         return holidayRepository.findAll();
     }
+    
+    
     public void deleteHoliday(Long id) {
 
-        if (!holidayRepository.existsById(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Holiday not found!");
-        }
+    	if (!holidayRepository.existsById(id)) {
+    		throw new ResponseStatusException(
+    				HttpStatus.NOT_FOUND, "Holiday not found!");
+    	}
 
-        holidayRepository.deleteById(id);
+    	holidayRepository.deleteById(id);
     }
+    
     
     public Holiday updateHoliday(Long id, Holiday updatedHoliday) {
 
-        Holiday holiday = holidayRepository.findById(id)
-        		.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Holiday not found!"));
+    	Holiday holiday = holidayRepository.findById(id)
+    			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Holiday not found!"));
 
-        if (holidayRepository.existsByDateAndIdNot(
-                updatedHoliday.getDate(), id)) {
-        	throw new ResponseStatusException(HttpStatus.CONFLICT, "Holiday already exists!");
-        }
+    	if (holidayRepository.existsByDateAndIdNot(
+    			updatedHoliday.getDate(), id)) {
+    		throw new ResponseStatusException(HttpStatus.CONFLICT, "Holiday already exists!");
+    	}
 
-        holiday.setDate(updatedHoliday.getDate());
-        holiday.setName(updatedHoliday.getName());
+    	holiday.setDate(updatedHoliday.getDate());
+    	holiday.setName(updatedHoliday.getName());
 
-        return holidayRepository.save(holiday);
+    	return holidayRepository.save(holiday);
     }
 }
 

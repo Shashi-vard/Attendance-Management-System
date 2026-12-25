@@ -16,103 +16,120 @@ import com.example.AttendanceManagementSystem.repository.EmployeeRepository;
 @Service
 public class LeaveService {
 
-    @Autowired
-    private LeaveRepository leaveRepository;
-    @Autowired
-    private EmployeeRepository employeeRepository;
+	@Autowired
+	private LeaveRepository leaveRepository;
+	@Autowired
+	private EmployeeRepository employeeRepository;
 
-    public List<Leave> getLeavesByEmployeeAndDateRange(Long employeeId, LocalDate startDate, LocalDate endDate) {
-        return leaveRepository.findByEmployeeIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
-                employeeId, endDate, startDate);
-    }
+	public List<Leave> getLeavesByEmployeeAndDateRange(
+			Long employeeId, LocalDate startDate, LocalDate endDate) {
 
-//    public void saveLeave(Leave leave) {
-//        leaveRepository.save(leave);
-//    }
-    
-    public Leave applyForLeave(Leave request) {
+		if (startDate == null || endDate == null) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST, "Start date and end date are required!");
+		}
 
-        // Validate leave dates
-        if (request.getStartDate() == null ||
-            request.getEndDate() == null ||
-            request.getEmployeeId() == null) {
+		if (startDate.isAfter(endDate)) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST, "Start date cannot be after end date!");
+		}
 
-        	throw new ResponseStatusException(
-        	        HttpStatus.BAD_REQUEST, "Required fields cannot be empty!");
-        }
-        
-     // Validate employee existence and active status
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Employee not found!"));
+		return leaveRepository.findByEmployeeIdAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+				employeeId, endDate, startDate);
+	}
 
-        if (!employee.getActive()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Inactive employees cannot apply for leave!");
-        }
+	//    public void saveLeave(Leave leave) {
+	//        leaveRepository.save(leave);
+	//    }
+	public List<Leave> getAllLeaves() {
+		return leaveRepository.findAll();
+	}
 
-        if (request.getEndDate().isBefore(request.getStartDate())) {
-        	throw new ResponseStatusException(
-        	        HttpStatus.BAD_REQUEST, "Invalid leave dates!");
-        }
 
-        // Check overlapping leave applications
-        List<Leave> existingLeaves =
-                leaveRepository
-                .findByEmployeeIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
-                    request.getEmployeeId(),
-                    List.of("PENDING", "APPROVED"),
-                    request.getEndDate(),
-                    request.getStartDate()
-                );
+	public Leave applyForLeave(Leave request) {
 
-        if (!existingLeaves.isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Leave already exists for this period!");
-        }
+		// Validate leave dates
+		if (request.getStartDate() == null ||
+				request.getEndDate() == null ||
+				request.getEmployeeId() == null) {
 
-        // Set initial leave status
-        request.setStatus("PENDING");
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST, "Required fields cannot be empty!");
+		}
 
-        return leaveRepository.save(request);
-    }
-    
-//    only done by HR
-    public Leave updateLeaveStatus(Long leaveId, String status) {
+		// Validate employee existence and active status
+		Employee employee = employeeRepository.findById(request.getEmployeeId())
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Employee not found!"));
 
-        Leave leave = leaveRepository.findById(leaveId)
-        		.orElseThrow(() -> new ResponseStatusException(
-        		        HttpStatus.NOT_FOUND, "Leave not found!"));
+		if (!employee.getActive()) {
+			throw new ResponseStatusException(
+					HttpStatus.CONFLICT, "Inactive employees cannot apply for leave!");
+		}
 
-        if (!leave.getStatus().equals("PENDING"))
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Leave already processed!");
+		if (request.getEndDate().isBefore(request.getStartDate())) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST, "Invalid leave dates!");
+		}
 
-        if (status == null ||
-                (!status.equals("APPROVED") && !status.equals("REJECTED"))) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid status!");
-        }
+		// Check overlapping leave applications
+		List<Leave> existingLeaves =
+				leaveRepository
+				.findByEmployeeIdAndStatusInAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
+						request.getEmployeeId(),
+						List.of("PENDING", "APPROVED"),
+						request.getEndDate(),
+						request.getStartDate()
+						);
 
-        leave.setStatus(status);
-        return leaveRepository.save(leave);
-    }
-    
-//  only done by HR    
-    public Leave cancelLeave(Long leaveId) {
+		if (!existingLeaves.isEmpty()) {
+			throw new ResponseStatusException(
+					HttpStatus.CONFLICT, "Leave already exists for this period!");
+		}
 
-        Leave leave = leaveRepository.findById(leaveId)
-        		.orElseThrow(() -> new ResponseStatusException(
-        		        HttpStatus.NOT_FOUND, "Leave not found!"));
+		// Set initial leave status
+		request.setId(null);
+		request.setStatus("PENDING");
 
-        if (!leave.getStatus().equals("PENDING")) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Only pending leaves can be cancelled!");
-        }
+		return leaveRepository.save(request);
+	}
 
-        leave.setStatus("CANCELLED");
-        return leaveRepository.save(leave);
-    }
+	//    only done by HR
+	public Leave updateLeaveStatus(Long leaveId, String status) {
+
+		Leave leave = leaveRepository.findById(leaveId)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Leave not found!"));
+
+		if (!leave.getStatus().equals("PENDING"))
+			throw new ResponseStatusException(
+					HttpStatus.CONFLICT, "Leave already processed!");
+
+		if (status == null ||
+				(!status.equals("APPROVED") && !status.equals("REJECTED"))) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST, "Invalid status!");
+		}
+
+		leave.setStatus(status);
+		return leaveRepository.save(leave);
+	}
+
+	//  only done by HR    
+	public Leave cancelLeave(Long leaveId) {
+
+		Leave leave = leaveRepository.findById(leaveId)
+				.orElseThrow(() -> new ResponseStatusException(
+						HttpStatus.NOT_FOUND, "Leave not found!"));
+
+		if (!leave.getStatus().equals("PENDING")) {
+			throw new ResponseStatusException(
+					HttpStatus.CONFLICT, "Only pending leaves can be cancelled!");
+		}
+
+		leave.setStatus("CANCELLED");
+		return leaveRepository.save(leave);
+	}
 
 }
 

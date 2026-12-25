@@ -22,103 +22,101 @@ import com.example.AttendanceManagementSystem.service.AttendanceService;
 @RequestMapping("/api/attendance")
 public class AttendanceController {
 
-    @Autowired
-    private AttendanceService attendanceService;
+	@Autowired
+	private AttendanceService attendanceService;
 
-    @GetMapping("/{employeeId}/{date}")
-    public Optional<Attendance> getAttendance(@PathVariable Long employeeId, @PathVariable String date) {
-        LocalDate localDate = LocalDate.parse(date);
-        return attendanceService.getAttendanceByEmployeeAndDate(employeeId, localDate);
-    }
-    
-    @PostMapping("/check-in")
-    public ResponseEntity<Attendance> checkIn(
-            @RequestBody Attendance request) {
+	@GetMapping("/{employeeId}/{date}")
+	public Optional<Attendance> getAttendance(@PathVariable Long employeeId, @PathVariable String date) {
+		LocalDate localDate = LocalDate.parse(date);
+		return attendanceService.getAttendanceByEmployeeAndDate(employeeId, localDate);
+	}
 
-        Attendance attendance =
-                attendanceService.checkIn(request.getEmployeeId());
+	@PostMapping("/check-in")
+	public ResponseEntity<Attendance> checkIn(
+			@RequestBody Attendance request) {
 
-        return ResponseEntity.ok(attendance);
-    }
-    
-//    only use by HR
-    @PostMapping("/check-out")
-    public ResponseEntity<Attendance> checkOut(
-            @RequestBody Attendance request) {
+		Attendance attendance =
+				attendanceService.checkIn(request.getEmployeeId());
 
-        Attendance attendance =
-                attendanceService.checkOut(request.getEmployeeId());
+		return ResponseEntity.ok(attendance);
+	}
 
-        return ResponseEntity.ok(attendance);
-    }
-    
-//    only (done)use by HR
-    @PostMapping("/mark")
-    public ResponseEntity<Attendance> markAttendance(
-            @RequestBody Attendance request) {
+	//    only use by HR
+	@PostMapping("/check-out")
+	public ResponseEntity<Attendance> checkOut(
+			@RequestBody Attendance request) {
 
-        Attendance attendance =
-                attendanceService.markAttendance(request);
+		Attendance attendance =
+				attendanceService.checkOut(request.getEmployeeId());
 
-        return ResponseEntity.ok(attendance);
-    }
+		return ResponseEntity.ok(attendance);
+	}
 
-//  only (done)use by HR    
-    @PutMapping("/update")
-    public ResponseEntity<Attendance> updateAttendance(
-            @RequestBody Attendance request) {
+	//    only (done)use by HR
+	@PostMapping("/mark")
+	public ResponseEntity<Attendance> markAttendance(
+			@RequestBody Attendance request) {
 
-        Attendance attendance =
-                attendanceService.updateAttendance(request);
+		Attendance attendance =
+				attendanceService.markAttendance(request);
 
-        return ResponseEntity.ok(attendance);
-    }
-    
-    @GetMapping("/report/{employeeId}/{year}/{month}")
-    public ResponseEntity<MonthlyAttendanceReport> getMonthlyReport(
-            @PathVariable Long employeeId,
-            @PathVariable int year,
-            @PathVariable int month) {
+		return ResponseEntity.ok(attendance);
+	}
 
-        MonthlyAttendanceReport report =
-                attendanceService.getMonthlyReport(employeeId, year, month);
+	//  only (done)use by HR    
+	@PutMapping("/update")
+	public ResponseEntity<Attendance> updateAttendance(
+			@RequestBody Attendance request) {
 
-        return ResponseEntity.ok(report);
-    }
-    
-    @GetMapping("/date/{date}")
-    public ResponseEntity<List<Attendance>> getAttendanceByDate(
-            @PathVariable LocalDate date) {
+		Attendance attendance =
+				attendanceService.updateAttendance(request);
 
-        List<Attendance> attendanceList =
-                attendanceService.getAttendanceByDate(date);
+		return ResponseEntity.ok(attendance);
+	}
 
-        return ResponseEntity.ok(attendanceList);
-    }
-    
-    @GetMapping("/range/{employeeId}/{startDate}/{endDate}")
-    public ResponseEntity<List<Attendance>> getAttendanceByEmployeeAndDateRange(
-            @PathVariable Long employeeId,
-            @PathVariable LocalDate startDate,
-            @PathVariable LocalDate endDate) {
+	@GetMapping("/report/{employeeId}/{year}/{month}")
+	public ResponseEntity<MonthlyAttendanceReport> getMonthlyReport(
+			@PathVariable Long employeeId,
+			@PathVariable int year,
+			@PathVariable int month) {
 
-        List<Attendance> attendanceList =
-                attendanceService.getAttendanceByEmployeeAndDateRange(
-                        employeeId, startDate, endDate);
+		MonthlyAttendanceReport report =
+				attendanceService.getMonthlyReport(employeeId, year, month);
 
-        return ResponseEntity.ok(attendanceList);
-    }
-    
-    @GetMapping
-    public ResponseEntity<List<Attendance>> getAllAttendance() {
+		return ResponseEntity.ok(report);
+	}
 
-        List<Attendance> attendanceList =
-                attendanceService.getAllAttendance();
+	@GetMapping("/date/{date}")
+	public ResponseEntity<List<Attendance>> getAttendanceByDate(
+			@PathVariable LocalDate date) {
 
-        return ResponseEntity.ok(attendanceList);
-    }
+		List<Attendance> attendanceList =
+				attendanceService.getAttendanceByDate(date);
 
+		return ResponseEntity.ok(attendanceList);
+	}
 
+	@GetMapping("/range/{employeeId}/{startDate}/{endDate}")
+	public ResponseEntity<List<Attendance>> getAttendanceByEmployeeAndDateRange(
+			@PathVariable Long employeeId,
+			@PathVariable LocalDate startDate,
+			@PathVariable LocalDate endDate) {
+
+		List<Attendance> attendanceList =
+				attendanceService.getAttendanceByEmployeeAndDateRange(
+						employeeId, startDate, endDate);
+
+		return ResponseEntity.ok(attendanceList);
+	}
+
+	@GetMapping
+	public ResponseEntity<List<Attendance>> getAllAttendance() {
+
+		List<Attendance> attendanceList =
+				attendanceService.getAllAttendance();
+
+		return ResponseEntity.ok(attendanceList);
+	}
 
 }
 

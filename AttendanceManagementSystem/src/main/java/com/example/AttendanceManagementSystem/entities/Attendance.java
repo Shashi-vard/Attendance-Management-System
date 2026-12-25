@@ -100,8 +100,6 @@ public class Attendance {
 		this.markedBy = markedBy;
 	}
 	
-	
-    
 }
 
 

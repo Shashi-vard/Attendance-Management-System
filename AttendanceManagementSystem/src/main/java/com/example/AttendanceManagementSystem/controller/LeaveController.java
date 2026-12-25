@@ -22,6 +22,11 @@ public class LeaveController {
 
     @Autowired
     private LeaveService leaveService;
+    
+    @GetMapping("/all")
+    public List<Leave> getAllLeaves() {
+        return leaveService.getAllLeaves();
+    }
 
     @GetMapping("/{employeeId}/{startDate}/{endDate}")
     public List<Leave> getLeaves(@PathVariable Long employeeId,
@@ -31,6 +36,8 @@ public class LeaveController {
         LocalDate end = LocalDate.parse(endDate);
         return leaveService.getLeavesByEmployeeAndDateRange(employeeId, start, end);
     }
+    
+    
 
     @PostMapping("/apply")
     public Leave applyForLeave(@RequestBody Leave leave) {

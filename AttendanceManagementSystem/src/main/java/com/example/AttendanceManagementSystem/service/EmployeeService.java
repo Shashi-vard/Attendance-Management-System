@@ -59,49 +59,49 @@ public class EmployeeService {
     // Update employee
     public Employee updateEmployee(Long id, Employee updatedEmployee) {
 
-        Employee existingEmployee = getEmployeeById(id);
-        
-        if (updatedEmployee.getJoiningDate() != null
-                && updatedEmployee.getJoiningDate().isAfter(java.time.LocalDate.now())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Joining date cannot be in the future!");
-        }
+    	Employee existingEmployee = getEmployeeById(id);
 
-        if (employeeRepository.existsByEmployeeCode(
-                updatedEmployee.getEmployeeCode())
-                && !existingEmployee.getEmployeeCode().equals(
-                        updatedEmployee.getEmployeeCode())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Employee code already exists");
-        }
+    	if (updatedEmployee.getJoiningDate() != null
+    			&& updatedEmployee.getJoiningDate().isAfter(java.time.LocalDate.now())) {
+    		throw new ResponseStatusException(
+    				HttpStatus.BAD_REQUEST, "Joining date cannot be in the future!");
+    	}
 
-        if (employeeRepository.existsByEmail(updatedEmployee.getEmail())
-                && !existingEmployee.getEmail().equals(
-                        updatedEmployee.getEmail())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already exists");
-        }
+    	if (employeeRepository.existsByEmployeeCode(
+    			updatedEmployee.getEmployeeCode())
+    			&& !existingEmployee.getEmployeeCode().equals(
+    					updatedEmployee.getEmployeeCode())) {
+    		throw new ResponseStatusException(
+    				HttpStatus.CONFLICT, "Employee code already exists");
+    	}
 
-        existingEmployee.setEmployeeCode(updatedEmployee.getEmployeeCode());
-        existingEmployee.setName(updatedEmployee.getName());
-        existingEmployee.setEmail(updatedEmployee.getEmail());
-        existingEmployee.setDepartment(updatedEmployee.getDepartment());
-        existingEmployee.setDesignation(updatedEmployee.getDesignation());
-        existingEmployee.setRole(updatedEmployee.getRole());
-        existingEmployee.setJoiningDate(updatedEmployee.getJoiningDate());
-        existingEmployee.setActive(updatedEmployee.getActive());
+    	if (employeeRepository.existsByEmail(updatedEmployee.getEmail())
+    			&& !existingEmployee.getEmail().equals(
+    					updatedEmployee.getEmail())) {
+    		throw new ResponseStatusException(
+    				HttpStatus.CONFLICT, "Email already exists");
+    	}
 
-        return employeeRepository.save(existingEmployee);
+    	existingEmployee.setEmployeeCode(updatedEmployee.getEmployeeCode());
+    	existingEmployee.setName(updatedEmployee.getName());
+    	existingEmployee.setEmail(updatedEmployee.getEmail());
+    	existingEmployee.setDepartment(updatedEmployee.getDepartment());
+    	existingEmployee.setDesignation(updatedEmployee.getDesignation());
+    	existingEmployee.setRole(updatedEmployee.getRole());
+    	existingEmployee.setJoiningDate(updatedEmployee.getJoiningDate());
+    	existingEmployee.setActive(updatedEmployee.getActive());
+
+    	return employeeRepository.save(existingEmployee);
     }
 
     // Deactivate employee
     public Employee deactivateEmployee(Long id) {
 
-        Employee employee = getEmployeeById(id);
+    	Employee employee = getEmployeeById(id);
 
-        employee.setActive(false);
+    	employee.setActive(false);
 
-        return employeeRepository.save(employee);
+    	return employeeRepository.save(employee);
     }
 }
 
